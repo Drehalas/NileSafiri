@@ -32,3 +32,5 @@ npm-debug.log*
 coverage/
 .turbo/
 .vite/
+**/test_snapshots/
+
