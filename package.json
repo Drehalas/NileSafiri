@@ -1,0 +1,23 @@
+{
+  "name": "nilesafiri-pay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NileSafiri Pay — Stellar Testnet instant cross-border payments and AI-attested Soroban escrow for Europe, Türkiye, and East Africa corridors",
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev": "npm --workspace @nilesafiri/web run dev",
+    "contract:test": "cargo test --manifest-path contracts/Cargo.toml",
+    "contract:clippy": "cargo clippy --manifest-path contracts/Cargo.toml --all-targets -- -D warnings"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}
