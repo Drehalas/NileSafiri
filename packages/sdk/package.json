@@ -1,0 +1,29 @@
+{
+  "name": "@nilesafiri/sdk",
+  "version": "0.1.0",
+  "description": "NileSafiri Pay TypeScript SDK — Stellar wallet adapters, corridor path-payment quotes, direct payments, Soroban escrow client, and SEP-10/24 stubs",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test dist/sdk.test.js"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "escrow",
+    "nilesafiri",
+    "remittance",
+    "sep-10",
+    "sep-24"
+  ],
+  "license": "MIT"
+}
