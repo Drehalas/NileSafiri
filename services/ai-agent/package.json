@@ -1,0 +1,24 @@
+{
+  "name": "@nilesafiri/ai-agent",
+  "version": "0.1.0",
+  "description": "NileSafiri Pay AI Escrow Agent — trade evidence parser, risk scorer, proportional release engine, and Ed25519 attestor verdict signer",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test dist/agent.test.js",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@nilesafiri/sdk": "*"
+  },
+  "license": "MIT"
+}
