@@ -1,0 +1,42 @@
+{
+  "name": "@opacus/opacuspay-escrow",
+  "version": "1.2.0",
+  "description": "Standalone OpacusPay (HTTP 402 / x402), Bounded Smart Contract Escrow (ERC-7753 / V12), Gasless Facilitator & Streaming Micropayment SDK for Web3 & AI Agent projects",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./escrow": "./src/escrow/ERC7753EscrowClient.ts",
+    "./orchestrator": "./src/escrow/orchestrator.ts",
+    "./x402": "./src/payment/x402.ts",
+    "./auto-pay": "./src/payment/auto-payment-client.ts",
+    "./facilitator": "./src/payment/facilitator.ts",
+    "./h3-dac": "./src/payment/h3-dac-v2.ts",
+    "./channels": "./src/payment/payment-channels.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test:verifier": "node services/escrow-verifier/integration.test.js"
+  },
+  "dependencies": {
+    "@noble/ed25519": "^2.1.0",
+    "@noble/hashes": "^1.4.0",
+    "ethers": "^6.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.4.0"
+  },
+  "keywords": [
+    "opacus",
+    "opacuspay",
+    "escrow",
+    "x402",
+    "http-402",
+    "erc-7753",
+    "micropayments",
+    "usdc",
+    "ai-agents"
+  ],
+  "license": "MIT"
+}

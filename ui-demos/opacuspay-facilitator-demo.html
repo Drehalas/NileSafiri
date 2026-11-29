@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpacusPay Facilitator - Gasless Payments Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin: 10px 5px;
+            font-size: 0.9em;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .panel h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .wallet-section {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            grid-column: 1 / -1;
+        }
+
+        .wallet-section h2 {
+            color: white;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: #333;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .cost-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid transparent;
+        }
+
+        .cost-card.winner {
+            border-color: #38ef7d;
+            background: linear-gradient(135deg, rgba(17, 153, 142, 0.1) 0%, rgba(56, 239, 125, 0.1) 100%);
+        }
+
+        .cost-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cost-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .cost-item strong {
+            color: #333;
+        }
+
+        .savings-badge {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .log-panel {
+            grid-column: 1 / -1;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .log-entry.info {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .log-entry.success {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .log-entry.error {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .log-entry.warning {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .stat-card .label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .info-box {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .info-box strong {
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ OpacusPay Facilitator</h1>
+            <p>Gasless USDC Payments powered by EIP-712 Signatures</p>
+            <div>
+                <span class="badge">🔗 0G Newton Testnet</span>
+                <span class="badge">💰 0.5% Relayer Fee</span>
+                <span class="badge">⛽ Zero Gas Cost for Users</span>
+                <span class="badge">💵 USDC Payments</span>
+            </div>
+        </header>
+
+        <div class="main-grid">
+            <!-- Wallet Connection -->
+            <div class="panel wallet-section">
+                <h2>🔐 Wallet Connection</h2>
+                <div style="display: flex; gap: 15px; align-items: center; margin-top: 20px;">
+                    <button id="connectBtn" class="btn">Connect Wallet</button>
+                    <div id="walletInfo" style="flex: 1; display: none;">
+                        <div><strong>Address:</strong> <span id="walletAddress"></span></div>
+                        <div><strong>Balance:</strong> <span id="walletBalance"></span> ETH</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Standard Payment -->
+            <div class="panel">
+                <h2>💸 Standard Payment (User Pays Gas)</h2>
+                <div class="input-group">
+                    <label>Recipient Address</label>
+                    <input type="text" id="standardPayee" placeholder="0x..." value="0xA943F46eE5f977067f07565CF1d31A10B68D7718">
+                </div>
+                <div class="input-group">
+                    <label>Amount (USDC)</label>
+                    <input type="number" id="standardAmount" placeholder="10" value="10" step="0.01">
+                </div>
+                <button id="standardPayBtn" class="btn" disabled>Send Standard Payment</button>
+            </div>
+
+            <!-- Gasless Payment -->
+            <div class="panel">
+                <h2>⚡ Gasless Payment (Relayer Pays Gas)</h2>
+                <div class="input-group">
+                    <label>Recipient Address</label>
+                    <input type="text" id="gaslessPayee" placeholder="0x..." value="0xA943F46eE5f977067f07565CF1d31A10B68D7718">
+                </div>
+                <div class="input-group">
+                    <label>Amount (USDC)</label>
+                    <input type="number" id="gaslessAmount" placeholder="10" value="10" step="0.01">
+                </div>
+                <button id="gaslessPayBtn" class="btn btn-success" disabled>Send Gasless Payment</button>
+            </div>
+
+            <!-- Cost Comparison -->
+            <div class="panel" style="grid-column: 1 / -1;">
+                <h2>📊 Cost Comparison</h2>
+                <div class="comparison-grid">
+                    <div class="cost-card">
+                        <h3>💸 Standard Payment</h3>
+                        <div class="cost-item">
+                            <span>Payment Amount:</span>
+                            <strong id="standardCostAmount">0 ETH</strong>
+                        </div>
+                        <div class="cost-item">
+                            <span>Gas Cost:</span>
+                            <strong id="standardCostGas">0 ETH</strong>
+                        </div>
+                        <div class="cost-item" style="background: #f0f4ff; font-weight: 600;">
+                            <span>Total Cost:</span>
+                            <strong id="standardCostTotal">0 ETH</strong>
+                        </div>
+                    </div>
+
+                    <div class="cost-card winner">
+                        <h3>⚡ Gasless Payment</h3>
+                        <div class="cost-item">
+                            <span>Payment Amount:</span>
+                            <strong id="gaslessCostAmount">0 ETH</strong>
+                        </div>
+                        <div class="cost-item">
+                            <span>Relayer Fee (0.5%):</span>
+                            <strong id="gaslessCostFee">0 ETH</strong>
+                        </div>
+                        <div class="cost-item" style="background: #e8f5e9; font-weight: 600;">
+                            <span>Total Cost:</span>
+                            <strong id="gaslessCostTotal">0 ETH</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="savings-badge">
+                    💰 You Save: <span id="savingsAmount">0 ETH</span> with Gasless Payment!
+                </div>
+            </div>
+
+            <!-- Live Console -->
+            <div class="panel log-panel">
+                <h2>📡 Live Console</h2>
+                <div id="logContainer"></div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">Total Payments</div>
+                <div class="value" id="statTotal">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Gasless Payments</div>
+                <div class="value" id="statGasless">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Gas Saved</div>
+                <div class="value" id="statSaved">0 ETH</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Relayer Revenue</div>
+                <div class="value" id="statRevenue">0 ETH</div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <strong>ℹ️ How Gasless Payments Work (Simulated on Frontend):</strong>
+            <ol style="margin-top: 10px; padding-left: 20px;">
+                <li><strong>Step 1:</strong> User approves USDC spending (pays gas once)</li>
+                <li><strong>Step 2:</strong> User signs EIP-712 typed data (NO gas!)</li>
+                <li><strong>Step 3:</strong> User submits TX to blockchain (simulating relayer)</li>
+                <li><strong>In Production:</strong> Relayer would do Step 3 and pay gas</li>
+                <li><strong>Relayer Revenue:</strong> 0.5% fee from payment amount</li>
+                <li><strong>Result:</strong> Real blockchain transaction! Check explorer ✅</li>
+            </ol>
+            <p style="margin-top: 10px; color: #f59e0b;">
+                <strong>⚠️ Demo Note:</strong> You're paying gas to simulate the relayer. 
+                In production, a real relayer backend would pay gas and earn the 0.5% commission.
+            </p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <script>
+        // Contract addresses - 0G GALILEO TESTNET
+        const ESCROW_V2_ADDRESS = '0x4Bb9Bc3DEF78A93B7e4A9a947698400805dC1C7a'; // H3DACEscrowV2 (NEW - Min 0.001 USDC)
+        const USDC_ADDRESS = '0x96f7c32232E60C89F1aef5bF1fC0a1695F67c483';
+        const RELAYER_URL = 'http://localhost:3002';
+        const CHAIN_ID = 16602; // 0G Galileo Testnet
+
+        const ESCROW_V2_ABI = [
+            'function lockPayment(bytes32 escrowId, address payee, uint256 amount, bytes32 datagramHash, uint256 nonce) external returns (bool)',
+            'function releasePayment(bytes32 escrowId, uint256 bytesDelivered) external',
+            'function getPayment(bytes32 escrowId) external view returns (address, address, uint256, uint256, bytes32, uint256, uint256, bool, bool, bool, bytes32)',
+            'function nonces(address) external view returns (uint256)'
+        ];
+        
+        const ERC20_ABI = [
+            'function approve(address spender, uint256 amount) external returns (bool)',
+            'function transfer(address to, uint256 amount) external returns (bool)',
+            'function balanceOf(address account) external view returns (uint256)',
+            'function decimals() external view returns (uint8)',
+            'function symbol() external view returns (string)'
+        ];
+
+        let provider, signer, escrowContract, usdcContract;
+        let stats = { total: 0, gasless: 0, saved: 0, revenue: 0 };
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            addLog('🚀 OpacusPay Facilitator Demo initialized', 'info');
+            addLog('📍 Escrow Contract: ' + ESCROW_V2_ADDRESS, 'info');
+            
+            // Check for wallet conflicts
+            if (typeof window.ethereum !== 'undefined') {
+                if (window.ethereum.providers?.length > 1) {
+                    addLog('⚠️ Multiple wallets detected! If you see errors:', 'warning');
+                    addLog('1. Disable other wallets (chrome://extensions/)', 'warning');
+                    addLog('2. Keep only MetaMask enabled', 'warning');
+                    addLog('3. Refresh page (CTRL+F5)', 'warning');
+                }
+            } else {
+                addLog('❌ No Ethereum wallet detected!', 'error');
+                addLog('Please install MetaMask: https://metamask.io', 'error');
+            }
+            
+            document.getElementById('connectBtn').addEventListener('click', connectWallet);
+            document.getElementById('standardPayBtn').addEventListener('click', sendStandardPayment);
+            document.getElementById('gaslessPayBtn').addEventListener('click', sendGaslessPayment);
+            
+            // Update cost comparison on amount change
+            document.getElementById('standardAmount').addEventListener('input', updateCostComparison);
+            document.getElementById('gaslessAmount').addEventListener('input', updateCostComparison);
+        });
+
+        async function connectWallet() {
+            try {
+                // Handle multiple wallet extensions
+                let ethereum = window.ethereum;
+                
+                if (typeof ethereum === 'undefined') {
+                    addLog('❌ No wallet detected!', 'error');
+                    addLog('Install MetaMask: https://metamask.io', 'error');
+                    throw new Error('No Ethereum wallet found. Please install MetaMask.');
+                }
+                
+                // If multiple wallets, try to select MetaMask
+                if (ethereum.providers?.length) {
+                    addLog('🔍 ' + ethereum.providers.length + ' wallets detected', 'warning');
+                    const metamask = ethereum.providers.find(p => p.isMetaMask);
+                    if (metamask) {
+                        ethereum = metamask;
+                        addLog('✅ Using MetaMask', 'success');
+                    } else {
+                        addLog('⚠️ MetaMask not found, using first wallet', 'warning');
+                        ethereum = ethereum.providers[0];
+                    }
+                } else if (ethereum.isMetaMask) {
+                    addLog('✅ MetaMask detected', 'success');
+                } else {
+                    addLog('⚠️ Non-MetaMask wallet detected', 'warning');
+                }
+
+                addLog('🔗 Connecting to wallet...', 'info');
+                
+                await ethereum.request({ method: 'eth_requestAccounts' });
+                provider = new ethers.providers.Web3Provider(ethereum);
+                signer = provider.getSigner();
+                
+                const address = await signer.getAddress();
+                const balance = await provider.getBalance(address);
+                
+                // Switch to 0G Newton if needed
+                try {
+                    await ethereum.request({
+                        method: 'wallet_switchEthereumChain',
+                        params: [{ chainId: '0x' + CHAIN_ID.toString(16) }],
+                    });
+                } catch (error) {
+                    if (error.code === 4902) {
+                        addLog('📍 Adding 0G Galileo network...', 'info');
+                        await ethereum.request({
+                            method: 'wallet_addEthereumChain',
+                            params: [{
+                                chainId: '0x' + CHAIN_ID.toString(16),
+                                chainName: '0G Galileo Testnet',
+                                nativeCurrency: { name: '0G', symbol: '0G', decimals: 18 },
+                                rpcUrls: ['https://evmrpc-testnet.0g.ai'],
+                                blockExplorerUrls: ['https://chainscan-galileo.0g.ai']
+                            }]
+                        });
+                    } else {
+                        throw error;
+                    }
+                }
+                
+                escrowContract = new ethers.Contract(ESCROW_V2_ADDRESS, ESCROW_V2_ABI, signer);
+                usdcContract = new ethers.Contract(USDC_ADDRESS, ERC20_ABI, signer);
+                
+                document.getElementById('walletAddress').textContent = 
+                    address.substring(0, 6) + '...' + address.substring(38);
+                document.getElementById('walletBalance').textContent = 
+                    parseFloat(ethers.utils.formatEther(balance)).toFixed(4);
+                document.getElementById('walletInfo').style.display = 'block';
+                document.getElementById('connectBtn').style.display = 'none';
+                
+                document.getElementById('standardPayBtn').disabled = false;
+                document.getElementById('gaslessPayBtn').disabled = false;
+                
+                addLog('✅ Wallet connected: ' + address, 'success');
+                addLog('📍 Escrow V2: ' + ESCROW_V2_ADDRESS, 'info');
+                addLog('💵 USDC Token: ' + USDC_ADDRESS, 'info');
+                
+                await updateCostComparison();
+                
+            } catch (error) {
+                addLog('❌ Wallet connection failed: ' + error.message, 'error');
+                
+                // Check if it's a wallet conflict error
+                if (error.message.includes('setting the global Ethereum provider') || 
+                    error.message.includes('Cannot set property ethereum')) {
+                    addLog('🔧 WALLET CONFLICT DETECTED!', 'error');
+                    addLog('Fix: Disable other wallet extensions:', 'error');
+                    addLog('1. Go to chrome://extensions/', 'warning');
+                    addLog('2. Disable evmAsk, Coinbase Wallet, etc.', 'warning');
+                    addLog('3. Keep only MetaMask enabled', 'warning');
+                    addLog('4. Refresh this page (CTRL+F5)', 'warning');
+                } else if (error.code === 4001) {
+                    addLog('User rejected connection', 'warning');
+                } else {
+                    addLog('Try refreshing the page or check console', 'warning');
+                }
+            }
+        }
+
+        async function sendStandardPayment() {
+            try {
+                const btn = document.getElementById('standardPayBtn');
+                btn.disabled = true;
+                btn.classList.add('loading');
+                
+                const payer = await signer.getAddress();
+                const payee = document.getElementById('standardPayee').value;
+                const amount = document.getElementById('standardAmount').value;
+                
+                if (!ethers.utils.isAddress(payee)) {
+                    throw new Error('Invalid recipient address');
+                }
+                
+                // USDC amount (6 decimals)
+                const amountWei = ethers.utils.parseUnits(amount, 6);
+                
+                // Create REAL datagram hash from message data
+                const timestamp = Math.floor(Date.now() / 1000);
+                const messageContent = `Payment from ${payer} to ${payee} for ${amount} USDC`;
+                const datagramData = ethers.utils.defaultAbiCoder.encode(
+                    ['address', 'address', 'uint256', 'uint256', 'string'],
+                    [payer, payee, amountWei, timestamp, messageContent]
+                );
+                const datagramHash = ethers.utils.keccak256(datagramData);
+                
+                const escrowId = ethers.utils.hexlify(ethers.utils.randomBytes(32));
+                const nonce = await escrowContract.nonces(payer);
+                
+                addLog('📦 Datagram created:', 'info');
+                addLog('  From: ' + payer.substring(0, 10) + '...', 'info');
+                addLog('  To: ' + payee.substring(0, 10) + '...', 'info');
+                addLog('  Message: "' + messageContent + '"', 'info');
+                addLog('  Hash: ' + datagramHash.substring(0, 20) + '...', 'info');
+                
+                addLog('📤 Sending standard payment (YOU PAY GAS)...', 'info');
+                addLog('💰 Amount: ' + amount + ' USDC', 'info');
+                
+                // Step 1: Approve USDC
+                addLog('✅ Approving USDC...', 'info');
+                const approveTx = await usdcContract.approve(ESCROW_V2_ADDRESS, amountWei);
+                await approveTx.wait();
+                addLog('✅ USDC approved', 'success');
+                
+                // Step 2: Lock payment (YOU PAY GAS HERE!)
+                const tx = await escrowContract.lockPayment(
+                    escrowId,
+                    payee,
+                    amountWei,
+                    datagramHash,
+                    nonce.add(1)
+                );
+                
+                addLog('⏳ Transaction sent: ' + tx.hash, 'info');
+                
+                const receipt = await tx.wait();
+                const gasCost = receipt.gasUsed.mul(receipt.effectiveGasPrice);
+                
+                addLog('✅ Payment successful!', 'success');
+                addLog('⛽ GAS PAID BY YOU: ' + ethers.utils.formatEther(gasCost) + ' 0G', 'warning');
+                addLog('💸 Total cost: ' + amount + ' USDC + ' + ethers.utils.formatEther(gasCost) + ' 0G gas', 'warning');
+                
+                stats.total++;
+                stats.saved += parseFloat(ethers.utils.formatEther(gasCost));
+                updateStats();
+                
+                btn.disabled = false;
+                btn.classList.remove('loading');
+                
+            } catch (error) {
+                addLog('❌ Standard payment failed: ' + error.message, 'error');
+                document.getElementById('standardPayBtn').disabled = false;
+                document.getElementById('standardPayBtn').classList.remove('loading');
+            }
+        }
+
+        async function sendGaslessPayment() {
+            try {
+                const btn = document.getElementById('gaslessPayBtn');
+                btn.disabled = true;
+                btn.classList.add('loading');
+                
+                const payee = document.getElementById('gaslessPayee').value;
+                const amount = document.getElementById('gaslessAmount').value;
+                
+                if (!ethers.utils.isAddress(payee)) {
+                    throw new Error('Invalid recipient address');
+                }
+                
+                const payer = await signer.getAddress();
+                const amountWei = ethers.utils.parseUnits(amount, 6); // USDC 6 decimals
+                
+                // Create REAL datagram hash from message data
+                const timestamp = Math.floor(Date.now() / 1000);
+                const messageContent = `Gasless payment from ${payer} to ${payee} for ${amount} USDC`;
+                const datagramData = ethers.utils.defaultAbiCoder.encode(
+                    ['address', 'address', 'uint256', 'uint256', 'string'],
+                    [payer, payee, amountWei, timestamp, messageContent]
+                );
+                const datagramHash = ethers.utils.keccak256(datagramData);
+                
+                const escrowId = ethers.utils.hexlify(ethers.utils.randomBytes(32));
+                const nonce = await escrowContract.nonces(payer);
+                
+                addLog('📦 Datagram created:', 'info');
+                addLog('  From: ' + payer.substring(0, 10) + '...', 'info');
+                addLog('  To: ' + payee.substring(0, 10) + '...', 'info');
+                addLog('  Message: "' + messageContent + '"', 'info');
+                addLog('  Hash: ' + datagramHash.substring(0, 20) + '...', 'info');
+                
+                addLog('⚡ Preparing GASLESS payment (REAL BLOCKCHAIN!)...', 'info');
+                addLog('💰 Amount: ' + amount + ' USDC', 'info');
+                addLog('📝 Step 1: Approve USDC (you pay gas for this)...', 'info');
+                
+                // Step 1: Approve USDC (user pays gas once)
+                const approveTx = await usdcContract.approve(ESCROW_V2_ADDRESS, amountWei);
+                addLog('⏳ Approval TX sent: ' + approveTx.hash, 'info');
+                await approveTx.wait();
+                addLog('✅ USDC approved (this cost gas)', 'success');
+                
+                // Step 2: Create EIP-712 typed data signature
+                addLog('📝 Step 2: Creating EIP-712 signature (NO GAS!)...', 'info');
+                
+                const domain = {
+                    name: 'H3DACEscrow',
+                    version: '2',
+                    chainId: CHAIN_ID,
+                    verifyingContract: ESCROW_V2_ADDRESS
+                };
+                
+                const types = {
+                    LockPayment: [
+                        { name: 'escrowId', type: 'bytes32' },
+                        { name: 'payee', type: 'address' },
+                        { name: 'amount', type: 'uint256' },
+                        { name: 'datagramHash', type: 'bytes32' },
+                        { name: 'nonce', type: 'uint256' }
+                    ]
+                };
+                
+                const value = {
+                    escrowId,
+                    payee,
+                    amount: amountWei.toString(),
+                    datagramHash,
+                    nonce: nonce.add(1).toString()
+                };
+                
+                let signature;
+                try {
+                    signature = await signer._signTypedData(domain, types, value);
+                    addLog('✅ EIP-712 signature created (NO GAS SPENT)', 'success');
+                } catch (error) {
+                    addLog('⚠️ EIP-712 not supported, using personal sign...', 'warning');
+                    // Fallback to personal sign
+                    const message = ethers.utils.keccak256(
+                        ethers.utils.defaultAbiCoder.encode(
+                            ['bytes32', 'address', 'uint256', 'bytes32', 'uint256'],
+                            [escrowId, payee, amountWei, datagramHash, nonce.add(1)]
+                        )
+                    );
+                    signature = await signer.signMessage(ethers.utils.arrayify(message));
+                    addLog('✅ Personal signature created (NO GAS SPENT)', 'success');
+                }
+                
+                addLog('📡 Step 3: YOU submit transaction (simulating relayer)...', 'info');
+                addLog('⚠️ NOTE: In production, relayer would pay gas. Now YOU pay gas to simulate.', 'warning');
+                
+                // Step 3: Submit transaction (in real scenario, relayer does this)
+                // For demo, user submits but understands relayer would do this
+                const tx = await escrowContract.lockPayment(
+                    escrowId,
+                    payee,
+                    amountWei,
+                    datagramHash,
+                    nonce.add(1)
+                );
+                
+                addLog('⏳ Payment TX sent: ' + tx.hash, 'info');
+                addLog('🔗 View on explorer: https://chainscan-galileo.0g.ai/tx/' + tx.hash, 'success');
+                
+                const receipt = await tx.wait();
+                const gasCost = receipt.gasUsed.mul(receipt.effectiveGasPrice);
+                
+                addLog('✅ GASLESS payment successful on REAL BLOCKCHAIN!', 'success');
+                addLog('⛽ GAS PAID BY: YOU (simulating relayer)', 'warning');
+                addLog('💸 In production: Relayer would earn 0.5% commission and pay this gas', 'info');
+                addLog('💰 Gas cost: ' + ethers.utils.formatEther(gasCost) + ' 0G', 'info');
+                addLog('🎉 TX confirmed! Check explorer above', 'success');
+                
+                const relayerFee = parseFloat(ethers.utils.formatUnits(amountWei.mul(50).div(10000), 6));
+                
+                stats.total++;
+                stats.gasless++;
+                stats.saved += parseFloat(ethers.utils.formatEther(gasCost));
+                stats.revenue += relayerFee;
+                updateStats();
+                
+                btn.disabled = false;
+                btn.classList.remove('loading');
+                
+            } catch (error) {
+                addLog('❌ Gasless payment failed: ' + error.message, 'error');
+                document.getElementById('gaslessPayBtn').disabled = false;
+                document.getElementById('gaslessPayBtn').classList.remove('loading');
+            }
+        }
+
+        async function signGaslessPayment(params) {
+            const LOCK_TYPEHASH = ethers.utils.keccak256(
+                ethers.utils.toUtf8Bytes(
+                    'LockPayment(address payer,address payee,uint256 amount,uint256 nonce,bytes32 datagramHash,bytes32 escrowId)'
+                )
+            );
+            
+            const structHash = ethers.utils.keccak256(
+                ethers.utils.defaultAbiCoder.encode(
+                    ['bytes32', 'address', 'address', 'uint256', 'uint256', 'bytes32', 'bytes32'],
+                    [
+                        LOCK_TYPEHASH,
+                        params.payer,
+                        params.payee,
+                        params.amount,
+                        params.nonce,
+                        params.datagramHash,
+                        params.escrowId
+                    ]
+                )
+            );
+            
+            const digest = ethers.utils.keccak256(
+                ethers.utils.solidityPack(
+                    ['string', 'bytes32', 'bytes32'],
+                    ['\x19\x01', params.domainSeparator, structHash]
+                )
+            );
+            
+            const signature = await signer.signMessage(ethers.utils.arrayify(digest));
+            return ethers.utils.splitSignature(signature);
+        }
+
+        async function updateCostComparison() {
+            if (!provider) return;
+            
+            const amount = document.getElementById('standardAmount').value || '0.001';
+            const amountWei = ethers.utils.parseEther(amount);
+            
+            // Estimate gas cost
+            const gasPrice = await provider.getGasPrice();
+            const estimatedGas = 100000; // Approximate
+            const gasCost = gasPrice.mul(estimatedGas);
+            
+            // Relayer fee (0.5%)
+            const relayerFee = amountWei.mul(50).div(10000);
+            
+            // Standard total
+            const standardTotal = amountWei.add(gasCost);
+            const gaslessTotal = amountWei.add(relayerFee);
+            const savings = standardTotal.sub(gaslessTotal);
+            
+            document.getElementById('standardCostAmount').textContent = 
+                parseFloat(ethers.utils.formatEther(amountWei)).toFixed(6) + ' ETH';
+            document.getElementById('standardCostGas').textContent = 
+                parseFloat(ethers.utils.formatEther(gasCost)).toFixed(6) + ' ETH';
+            document.getElementById('standardCostTotal').textContent = 
+                parseFloat(ethers.utils.formatEther(standardTotal)).toFixed(6) + ' ETH';
+                
+            document.getElementById('gaslessCostAmount').textContent = 
+                parseFloat(ethers.utils.formatEther(amountWei)).toFixed(6) + ' ETH';
+            document.getElementById('gaslessCostFee').textContent = 
+                parseFloat(ethers.utils.formatEther(relayerFee)).toFixed(6) + ' ETH';
+            document.getElementById('gaslessCostTotal').textContent = 
+                parseFloat(ethers.utils.formatEther(gaslessTotal)).toFixed(6) + ' ETH';
+                
+            document.getElementById('savingsAmount').textContent = 
+                parseFloat(ethers.utils.formatEther(savings)).toFixed(6) + ' ETH';
+        }
+
+        function updateStats() {
+            document.getElementById('statTotal').textContent = stats.total;
+            document.getElementById('statGasless').textContent = stats.gasless;
+            document.getElementById('statSaved').textContent = stats.saved.toFixed(6);
+            document.getElementById('statRevenue').textContent = stats.revenue.toFixed(6);
+        }
+
+        function addLog(message, type = 'info') {
+            const container = document.getElementById('logContainer');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            entry.textContent = `[${timestamp}] ${message}`;
+            
+            container.insertBefore(entry, container.firstChild);
+            
+            // Keep only last 50 logs
+            while (container.children.length > 50) {
+                container.removeChild(container.lastChild);
+            }
+        }
+    </script>
+</body>
+</html>

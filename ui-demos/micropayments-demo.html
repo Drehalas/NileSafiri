@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opacus x402-style Micropayments - USDC Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .card h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .feature {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .feature:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-label {
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .feature-value {
+            color: #333;
+        }
+        
+        .x402-value {
+            color: #dc3545;
+        }
+        
+        .opacus-value {
+            color: #28a745;
+        }
+        
+        .demo-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .wallet-connect {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .service-card {
+            border: 2px solid #eee;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .service-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+        
+        .service-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .service-price {
+            font-size: 1.5em;
+            color: #28a745;
+            margin: 15px 0;
+        }
+        
+        .service-desc {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+        
+        .pay-btn {
+            width: 100%;
+            padding: 10px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .pay-btn:hover {
+            background: #218838;
+        }
+        
+        .status {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .status-item:last-child {
+            border-bottom: none;
+        }
+        
+        .receipt {
+            margin-top: 20px;
+            padding: 15px;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .receipt.show {
+            display: block;
+        }
+        
+        .receipt-item {
+            padding: 5px 0;
+            font-size: 0.9em;
+        }
+        
+        .tx-link {
+            color: #007bff;
+            text-decoration: none;
+        }
+        
+        .tx-link:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .subtitle {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💳 Opacus x402-style Micropayments</h1>
+            <p class="subtitle">Inspired by Coinbase's x402 protocol - USDC micropayments on 0G, 1,000x cheaper!</p>
+        </header>
+        
+        <div class="comparison">
+            <div class="card">
+                <h2>⚠️ x402 Protocol (Base L2)</h2>
+                <div class="feature">
+                    <span class="feature-label">Blockchain</span>
+                    <span class="feature-value x402-value">Base L2 (Coinbase)</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Token</span>
+                    <span class="feature-value x402-value">USDC (stable)</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Min Payment</span>
+                    <span class="feature-value x402-value">0.01 USDC (~$0.01)</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Gas Cost</span>
+                    <span class="feature-value x402-value">~$0.00001</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Total Min Cost</span>
+                    <span class="feature-value x402-value">~$0.01001</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Privacy</span>
+                    <span class="feature-value x402-value">Public</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>✅ Opacus (USDC)</h2>
+                <div class="feature">
+                    <span class="feature-label">Blockchain</span>
+                    <span class="feature-value opacus-value">0G Newton</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Token</span>
+                    <span class="feature-value opacus-value">USDC (stable)</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Min Payment</span>
+                    <span class="feature-value opacus-value">0.00001 USDC ($0.00001)</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Gas Cost</span>
+                    <span class="feature-value opacus-value">~$0.00002</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Total Min Cost</span>
+                    <span class="feature-value opacus-value">~$0.00003</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Privacy</span>
+                    <span class="feature-value opacus-value">Encrypted</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>🚀 Live Demo - Pay with USDC</h2>
+            
+            <div class="wallet-connect">
+                <button id="connectWallet" class="btn">Connect MetaMask</button>
+                <div id="walletInfo" style="margin-top: 15px; display: none;">
+                    <p><strong>Connected:</strong> <span id="walletAddress"></span></p>
+                    <p><strong>USDC Balance:</strong> <span id="usdcBalance">0</span> USDC</p>
+                    <p><strong>A0GI Balance:</strong> <span id="a0giBalance">0</span> A0GI</p>
+                    <button id="mintUsdc" class="btn" style="margin-top: 10px; background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                        🪙 Mint 100 Test USDC
+                    </button>
+                </div>
+            </div>
+            
+            <div class="service-grid">
+                <div class="service-card">
+                    <div class="service-title">🤖 AI Chat API</div>
+                    <div class="service-price">$0.002 USDC</div>
+                    <div class="service-desc">ChatGPT-style AI conversation API</div>
+                    <button class="pay-btn" onclick="payForService('ai-chat', '0.002')">Pay & Request</button>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-title">🖼️ Image Generation</div>
+                    <div class="service-price">$0.05 USDC</div>
+                    <div class="service-desc">DALL-E style image generation</div>
+                    <button class="pay-btn" onclick="payForService('image-gen', '0.05')">Pay & Generate</button>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-title">📊 Data API</div>
+                    <div class="service-price">$0.001 USDC</div>
+                    <div class="service-desc">Real-time market data stream</div>
+                    <button class="pay-btn" onclick="payForService('data-api', '0.001')">Pay & Stream</button>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-title">📡 IoT Sensor</div>
+                    <div class="service-price">$0.000001 USDC</div>
+                    <div class="service-desc">Single sensor data point</div>
+                    <button class="pay-btn" onclick="payForService('iot-sensor', '0.000001')">Pay & Read</button>
+                </div>
+            </div>
+            
+            <div class="status">
+                <h3>📋 Transaction Status</h3>
+                <div id="statusContent">
+                    <p style="text-align: center; color: #999;">Connect wallet to start</p>
+                </div>
+            </div>
+            
+            <div id="receipt" class="receipt">
+                <h4>✅ Payment Receipt</h4>
+                <div class="receipt-item"><strong>Service:</strong> <span id="receiptService"></span></div>
+                <div class="receipt-item"><strong>Amount:</strong> <span id="receiptAmount"></span> USDC</div>
+                <div class="receipt-item"><strong>TX Hash:</strong> <a id="receiptTx" class="tx-link" target="_blank"></a></div>
+                <div class="receipt-item"><strong>Gas Used:</strong> <span id="receiptGas"></span></div>
+                <div class="receipt-item"><strong>Total Cost:</strong> <span id="receiptTotal"></span> USDC</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Load ethers.js at the end to avoid conflicts -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <script>
+        // 0G Newton Testnet Configuration
+        const OG_CHAIN_ID = 16602;
+        const OG_RPC = 'https://evmrpc-testnet.0g.ai';
+        const USDC_ADDRESS = '0x96f7c32232E60C89F1aef5bF1fC0a1695F67c483'; // Mock USDC on 0G Newton
+        const SERVICE_PROVIDER = '0xA943F46eE5f977067f07565CF1d31A10B68D7718'; // Example service provider
+        
+        // USDC ABI (minimal)
+        const USDC_ABI = [
+            'function transfer(address to, uint256 amount) external returns (bool)',
+            'function balanceOf(address account) external view returns (uint256)',
+            'function decimals() external view returns (uint8)',
+            'function mint(address to, uint256 amount) external'
+        ];
+        
+        let provider, signer, usdcContract, walletAddress;
+        
+        // Connect Wallet
+        document.getElementById('connectWallet').addEventListener('click', async () => {
+            try {
+                // Check if ethers is loaded
+                if (typeof ethers === 'undefined') {
+                    updateStatus('Loading ethers.js library...', 'info');
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    if (typeof ethers === 'undefined') {
+                        throw new Error('Ethers.js library failed to load. Please refresh the page.');
+                    }
+                }
+                
+                // Multi-wallet detection
+                let ethereum = window.ethereum;
+                if (ethereum?.providers) {
+                    ethereum = ethereum.providers.find(p => p.isMetaMask) || ethereum.providers[0];
+                }
+                
+                if (!ethereum) {
+                    alert('Please install MetaMask or another Web3 wallet!');
+                    return;
+                }
+                
+                updateStatus('Connecting to wallet...', 'info');
+                
+                // Request account access
+                const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+                
+                if (accounts.length === 0) {
+                    throw new Error('No accounts found. Please unlock wallet.');
+                }
+                
+                updateStatus('Checking network...', 'info');
+                
+                // Check/switch to 0G Newton
+                const chainId = await ethereum.request({ method: 'eth_chainId' });
+                if (parseInt(chainId, 16) !== OG_CHAIN_ID) {
+                    updateStatus('Switching to 0G Newton...', 'info');
+                    await switchToOGNewton(ethereum);
+                }
+                
+                // Wait a bit for network to settle
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Initialize ethers
+                provider = new ethers.providers.Web3Provider(ethereum);
+                signer = provider.getSigner();
+                walletAddress = await signer.getAddress();
+                
+                // Initialize USDC contract
+                usdcContract = new ethers.Contract(USDC_ADDRESS, USDC_ABI, signer);
+                
+                // Update UI
+                document.getElementById('walletAddress').textContent = 
+                    walletAddress.substring(0, 6) + '...' + walletAddress.substring(38);
+                document.getElementById('walletInfo').style.display = 'block';
+                document.getElementById('connectWallet').disabled = true;
+                document.getElementById('connectWallet').textContent = 'Connected ✓';
+                
+                // Load balances
+                await updateBalances();
+                
+                // Setup mint button
+                document.getElementById('mintUsdc').addEventListener('click', mintTestUSDC);
+                
+                updateStatus('Wallet connected successfully! ✅', 'success');
+            } catch (error) {
+                console.error('Connection error:', error);
+                if (error.code === 4001) {
+                    updateStatus('User rejected connection request', 'error');
+                } else if (error.code === -32002) {
+                    updateStatus('Please check MetaMask - connection request pending', 'error');
+                } else {
+                    updateStatus('Error: ' + error.message, 'error');
+                }
+            }
+        });
+        
+        // Switch to 0G Newton
+        async function switchToOGNewton(ethereum) {
+            try {
+                await ethereum.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: '0x' + OG_CHAIN_ID.toString(16) }]
+                });
+            } catch (error) {
+                // Chain not added, add it
+                if (error.code === 4902) {
+                    await ethereum.request({
+                        method: 'wallet_addEthereumChain',
+                        params: [{
+                            chainId: '0x' + OG_CHAIN_ID.toString(16),
+                            chainName: '0G Newton Testnet',
+                            nativeCurrency: { name: 'A0GI', symbol: 'A0GI', decimals: 18 },
+                            rpcUrls: [OG_RPC],
+                            blockExplorerUrls: ['https://chainscan-newton.0g.ai']
+                        }]
+                    });
+                } else {
+                    throw error;
+                }
+            }
+        }
+        
+        // Update Balances
+        async function updateBalances() {
+            try {
+                // USDC balance (6 decimals)
+                const usdcBalance = await usdcContract.balanceOf(walletAddress);
+                document.getElementById('usdcBalance').textContent = 
+                    ethers.utils.formatUnits(usdcBalance, 6);
+                
+                // A0GI balance (18 decimals)
+                const a0giBalance = await provider.getBalance(walletAddress);
+                document.getElementById('a0giBalance').textContent = 
+                    ethers.utils.formatEther(a0giBalance);
+            } catch (error) {
+                console.error('Balance error:', error);
+            }
+        }
+        
+        // Mint Test USDC
+        async function mintTestUSDC() {
+            try {
+                updateStatus('Minting 100 test USDC...', 'info');
+                
+                // Mint 100 USDC (6 decimals)
+                const mintAmount = ethers.utils.parseUnits('100', 6);
+                const tx = await usdcContract.mint(walletAddress, mintAmount);
+                
+                updateStatus('Waiting for confirmation...', 'info');
+                await tx.wait();
+                
+                updateStatus('✅ Successfully minted 100 USDC!', 'success');
+                
+                // Update balances
+                await updateBalances();
+                
+            } catch (error) {
+                console.error('Mint error:', error);
+                updateStatus('❌ Mint failed: ' + error.message, 'error');
+            }
+        }
+        
+        // Pay for Service
+        async function payForService(serviceName, amountUSDC) {
+            if (!signer) {
+                alert('Please connect wallet first!');
+                return;
+            }
+            
+            try {
+                updateStatus(`Preparing payment for ${serviceName}...`, 'info');
+                
+                // Convert amount (USDC has 6 decimals!)
+                const amount = ethers.utils.parseUnits(amountUSDC, 6);
+                
+                // Transfer USDC
+                updateStatus(`Sending ${amountUSDC} USDC...`, 'info');
+                const tx = await usdcContract.transfer(SERVICE_PROVIDER, amount);
+                
+                updateStatus('Waiting for confirmation...', 'info');
+                const receipt = await tx.wait();
+                
+                // Show receipt
+                document.getElementById('receiptService').textContent = serviceName;
+                document.getElementById('receiptAmount').textContent = amountUSDC;
+                document.getElementById('receiptTx').textContent = 
+                    receipt.transactionHash.substring(0, 10) + '...' + receipt.transactionHash.substring(56);
+                document.getElementById('receiptTx').href = 
+                    `https://chainscan-newton.0g.ai/tx/${receipt.transactionHash}`;
+                document.getElementById('receiptGas').textContent = receipt.gasUsed.toString();
+                
+                // Calculate total cost (gas + amount)
+                const gasPrice = receipt.effectiveGasPrice;
+                const gasCost = receipt.gasUsed.mul(gasPrice);
+                const gasCostUSDC = parseFloat(ethers.utils.formatEther(gasCost));
+                const totalCost = parseFloat(amountUSDC) + gasCostUSDC;
+                document.getElementById('receiptTotal').textContent = totalCost.toFixed(6);
+                
+                document.getElementById('receipt').classList.add('show');
+                
+                updateStatus(`✅ Payment successful! Tx: ${receipt.transactionHash}`, 'success');
+                
+                // Update balances
+                await updateBalances();
+                
+            } catch (error) {
+                console.error('Payment error:', error);
+                updateStatus('❌ Error: ' + error.message, 'error');
+            }
+        }
+        
+        // Update Status Message
+        function updateStatus(message, type) {
+            const statusContent = document.getElementById('statusContent');
+            const colors = {
+                success: '#28a745',
+                error: '#dc3545',
+                info: '#17a2b8'
+            };
+            statusContent.innerHTML = `<p style="color: ${colors[type]};">${message}</p>`;
+        }
+        
+        // Auto-reconnect on page load
+        window.addEventListener('load', async () => {
+            let ethereum = window.ethereum;
+            if (ethereum?.providers) {
+                ethereum = ethereum.providers.find(p => p.isMetaMask) || ethereum.providers[0];
+            }
+            
+            if (ethereum) {
+                const accounts = await ethereum.request({ method: 'eth_accounts' });
+                if (accounts.length > 0) {
+                    document.getElementById('connectWallet').click();
+                }
+            }
+        });
+        
+        // Handle network change
+        const ethereum = window.ethereum?.providers?.find(p => p.isMetaMask) || window.ethereum;
+        ethereum?.on('chainChanged', () => window.location.reload());
+    </script>
+</body>
+</html>

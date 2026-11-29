@@ -1,0 +1,366 @@
+/**
+ * OpacusPay Facilitator - Gasless Payment Support
+ * 
+ * Features:
+ * - EIP-712 signature-based gasless payments
+ * - Relayer-sponsored transactions (0.5% fee)
+ * - Compatible with existing OpacusPay
+ * - No breaking changes to H3-DAC-V2
+ */
+
+import { ethers } from 'ethers';
+import * as ed from '@noble/ed25519';
+import { sha512 } from '@noble/hashes/sha512';
+
+// Set ed25519 hash function
+ed.etc.sha512Sync = (...m) => sha512(ed.etc.concatBytes(...m));
+
+// EscrowV3 ABI (gasless support)
+const ESCROW_V3_ABI = [
+  'function lockPayment(bytes32 escrowId, address payee, bytes32 datagramHash) external payable',
+  'function lockPaymentGasless(address payer, address payee, uint256 amount, uint256 nonce, bytes32 datagramHash, bytes32 escrowId, uint8 v, bytes32 r, bytes32 s) external payable',
+  'function releasePayment(bytes32 escrowId) external',
+  'function refundPayment(bytes32 escrowId) external',
+  'function getPayment(bytes32 escrowId) external view returns (tuple(address payer, address payee, uint256 amount, uint256 nonce, bytes32 datagramHash, bool released, bool refunded, uint256 timestamp))',
+  'function getUserNonce(address user) external view returns (uint256)',
+  'function DOMAIN_SEPARATOR() external view returns (bytes32)',
+  'function RELAYER_FEE_BPS() external view returns (uint256)'
+];
+
+export interface GaslessPaymentRequest {
+  payer: string;
+  payee: string;
+  amount: string;
+  nonce: number;
+  datagramHash: string;
+  escrowId: string;
+  signature?: {
+    v: number;
+    r: string;
+    s: string;
+  };
+}
+
+export interface FacilitatorConfig {
+  escrowV3Address: string;
+  relayerUrl: string;
+  chainId: number;
+  provider: ethers.Provider;
+  signer?: ethers.Signer;
+}
+
+export interface PaymentResult {
+  escrowId: string;
+  txHash?: string;
+  gasless: boolean;
+  relayerFee?: string;
+  timestamp: number;
+}
+
+export class OpacusPayFacilitator {
+  private escrowContract?: ethers.Contract;
+  private domainSeparator?: string;
+  private relayerFeeBps?: number;
+  
+  constructor(private config: FacilitatorConfig) {}
+  
+  /**
+   * Initialize facilitator
+   */
+  async init(): Promise<void> {
+    this.escrowContract = new ethers.Contract(
+      this.config.escrowV3Address,
+      ESCROW_V3_ABI,
+      this.config.provider
+    );
+    
+    // Get contract constants
+    this.domainSeparator = await this.escrowContract.DOMAIN_SEPARATOR();
+    this.relayerFeeBps = await this.escrowContract.RELAYER_FEE_BPS();
+    
+    console.log('✅ OpacusPayFacilitator initialized');
+    console.log(`   Escrow: ${this.config.escrowV3Address}`);
+    console.log(`   Relayer Fee: ${this.relayerFeeBps! / 100}%`);
+  }
+  
+  /**
+   * Lock payment (standard mode - user pays gas)
+   */
+  async lockPayment(
+    payee: string,
+    amount: string,
+    datagramHash: string
+  ): Promise<PaymentResult> {
+    if (!this.config.signer) {
+      throw new Error('Signer required for standard payment');
+    }
+    
+    const escrowId = this.generateEscrowId();
+    const contract = this.escrowContract!.connect(this.config.signer);
+    
+    const tx = await contract.lockPayment(
+      escrowId,
+      payee,
+      datagramHash,
+      { value: amount }
+    );
+    
+    await tx.wait();
+    
+    return {
+      escrowId,
+      txHash: tx.hash,
+      gasless: false,
+      timestamp: Date.now()
+    };
+  }
+  
+  /**
+   * Lock payment (gasless mode - relayer pays gas)
+   */
+  async lockPaymentGasless(
+    payee: string,
+    amount: string,
+    datagramHash: string
+  ): Promise<PaymentResult> {
+    if (!this.config.signer) {
+      throw new Error('Signer required to sign gasless payment');
+    }
+    
+    const payer = await this.config.signer.getAddress();
+    const nonce = await this.getUserNonce(payer);
+    const escrowId = this.generateEscrowId();
+    
+    // Create EIP-712 signature
+    const signature = await this.signGaslessPayment({
+      payer,
+      payee,
+      amount,
+      nonce: nonce + 1,
+      datagramHash,
+      escrowId
+    });
+    
+    // Send to relayer
+    const request: GaslessPaymentRequest = {
+      payer,
+      payee,
+      amount,
+      nonce: nonce + 1,
+      datagramHash,
+      escrowId,
+      signature
+    };
+    
+    const response = await fetch(`${this.config.relayerUrl}/api/gasless/lock`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(request)
+    });
+    
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(`Relayer error: ${error.message}`);
+    }
+    
+    const result = await response.json();
+    
+    // Calculate relayer fee
+    const relayerFee = this.calculateRelayerFee(amount);
+    
+    return {
+      escrowId,
+      txHash: result.txHash,
+      gasless: true,
+      relayerFee,
+      timestamp: Date.now()
+    };
+  }
+  
+  /**
+   * Sign gasless payment with EIP-712
+   */
+  private async signGaslessPayment(
+    request: Omit<GaslessPaymentRequest, 'signature'>
+  ): Promise<{ v: number; r: string; s: string }> {
+    if (!this.config.signer) {
+      throw new Error('Signer required');
+    }
+    
+    // EIP-712 type hash
+    const LOCK_TYPEHASH = ethers.utils.keccak256(
+      ethers.utils.toUtf8Bytes(
+        'LockPayment(address payer,address payee,uint256 amount,uint256 nonce,bytes32 datagramHash,bytes32 escrowId)'
+      )
+    );
+    
+    // Struct hash
+    const structHash = ethers.utils.keccak256(
+      ethers.utils.defaultAbiCoder.encode(
+        ['bytes32', 'address', 'address', 'uint256', 'uint256', 'bytes32', 'bytes32'],
+        [
+          LOCK_TYPEHASH,
+          request.payer,
+          request.payee,
+          request.amount,
+          request.nonce,
+          request.datagramHash,
+          request.escrowId
+        ]
+      )
+    );
+    
+    // Final digest
+    const digest = ethers.utils.keccak256(
+      ethers.utils.solidityPack(
+        ['string', 'bytes32', 'bytes32'],
+        ['\x19\x01', this.domainSeparator!, structHash]
+      )
+    );
+    
+    // Sign
+    const signature = await this.config.signer.signMessage(
+      ethers.utils.arrayify(digest)
+    );
+    
+    const { v, r, s } = ethers.utils.splitSignature(signature);
+    
+    return { v, r, s };
+  }
+  
+  /**
+   * Release payment (relayer only)
+   */
+  async releasePayment(escrowId: string): Promise<string> {
+    if (!this.config.signer) {
+      throw new Error('Signer required (relayer only)');
+    }
+    
+    const contract = this.escrowContract!.connect(this.config.signer);
+    const tx = await contract.releasePayment(escrowId);
+    await tx.wait();
+    
+    return tx.hash;
+  }
+  
+  /**
+   * Get payment info
+   */
+  async getPayment(escrowId: string) {
+    const payment = await this.escrowContract!.getPayment(escrowId);
+    
+    return {
+      payer: payment.payer,
+      payee: payment.payee,
+      amount: payment.amount.toString(),
+      nonce: payment.nonce.toNumber(),
+      datagramHash: payment.datagramHash,
+      released: payment.released,
+      refunded: payment.refunded,
+      timestamp: payment.timestamp.toNumber()
+    };
+  }
+  
+  /**
+   * Get user's current nonce
+   */
+  async getUserNonce(user: string): Promise<number> {
+    const nonce = await this.escrowContract!.getUserNonce(user);
+    return nonce.toNumber();
+  }
+  
+  /**
+   * Calculate relayer fee
+   */
+  calculateRelayerFee(amount: string): string {
+    if (!this.relayerFeeBps) return '0';
+    
+    const amountBN = ethers.BigNumber.from(amount);
+    const fee = amountBN.mul(this.relayerFeeBps).div(10000);
+    return fee.toString();
+  }
+  
+  /**
+   * Generate unique escrow ID
+   */
+  private generateEscrowId(): string {
+    const random = ethers.utils.randomBytes(32);
+    return ethers.utils.hexlify(random);
+  }
+  
+  /**
+   * Get estimated gas cost for standard payment
+   */
+  async estimateGasCost(amount: string): Promise<string> {
+    if (!this.config.signer) {
+      throw new Error('Signer required');
+    }
+    
+    const escrowId = this.generateEscrowId();
+    const payee = ethers.constants.AddressZero; // Dummy
+    const datagramHash = ethers.utils.hexZeroPad('0x0', 32);
+    
+    try {
+      const gasEstimate = await this.escrowContract!
+        .connect(this.config.signer)
+        .estimateGas.lockPayment(escrowId, payee, datagramHash, {
+          value: amount
+        });
+      
+      const gasPrice = await this.config.provider.getGasPrice();
+      const gasCost = gasEstimate.mul(gasPrice);
+      
+      return gasCost.toString();
+    } catch (error) {
+      console.warn('Gas estimation failed:', error);
+      return '0';
+    }
+  }
+  
+  /**
+   * Compare costs: standard vs gasless
+   */
+  async compareCosts(amount: string): Promise<{
+    standard: { amount: string; gasCost: string; total: string };
+    gasless: { amount: string; relayerFee: string; total: string };
+    savings: string;
+  }> {
+    const gasCost = await this.estimateGasCost(amount);
+    const relayerFee = this.calculateRelayerFee(amount);
+    
+    const amountBN = ethers.BigNumber.from(amount);
+    const gasCostBN = ethers.BigNumber.from(gasCost);
+    const relayerFeeBN = ethers.BigNumber.from(relayerFee);
+    
+    const standardTotal = amountBN.add(gasCostBN);
+    const gaslessTotal = amountBN.add(relayerFeeBN);
+    const savings = standardTotal.sub(gaslessTotal);
+    
+    return {
+      standard: {
+        amount: amount,
+        gasCost: gasCost,
+        total: standardTotal.toString()
+      },
+      gasless: {
+        amount: amount,
+        relayerFee: relayerFee,
+        total: gaslessTotal.toString()
+      },
+      savings: savings.toString()
+    };
+  }
+}
+
+/**
+ * Facilitator relayer endpoint (server-side)
+ */
+export interface RelayerEndpoint {
+  sponsor(request: GaslessPaymentRequest): Promise<{ txHash: string }>;
+  getBalance(): Promise<string>;
+  getStats(): Promise<{
+    totalSponsored: number;
+    totalRevenue: string;
+    balance: string;
+  }>;
+}

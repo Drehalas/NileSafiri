@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpacusPay Auto-Payment Demo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            color: rgba(255,255,255,0.9);
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .status {
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+        .success { color: #10b981; }
+        .error { color: #dc3545; }
+        .info { color: #667eea; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .service-card {
+            border: 2px solid #eee;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        .service-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+        }
+        .price { font-size: 2em; color: #10b981; font-weight: bold; margin: 10px 0; }
+        .log { max-height: 400px; overflow-y: auto; }
+        .log-entry { padding: 5px 0; border-bottom: 1px solid #eee; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ OpacusPay Auto-Payment</h1>
+        <p class="subtitle">Seamless micropayments for APIs and Agent Communication</p>
+        
+        <div class="card">
+            <h2>🔗 Setup</h2>
+            <button id="connectBtn" class="btn">Connect Wallet</button>
+            <button id="approveBtn" class="btn" disabled>Approve 10 USDC</button>
+            <div id="setupStatus" class="status"></div>
+        </div>
+
+        <div class="card">
+            <h2>🤖 API Auto-Payment Examples</h2>
+            <p style="color: #666; margin-bottom: 20px;">Click any service to make automatic payment and API call</p>
+            
+            <div class="grid">
+                <div class="service-card">
+                    <h3>💬 AI Chat API</h3>
+                    <div class="price">$0.002</div>
+                    <p style="color: #666; margin-bottom: 15px;">ChatGPT-style conversation</p>
+                    <button class="btn" onclick="callAIChat()">Call & Pay</button>
+                </div>
+
+                <div class="service-card">
+                    <h3>🖼️ Image Generation</h3>
+                    <div class="price">$0.05</div>
+                    <p style="color: #666; margin-bottom: 15px;">DALL-E style image creation</p>
+                    <button class="btn" onclick="callImageGen()">Generate & Pay</button>
+                </div>
+
+                <div class="service-card">
+                    <h3>📊 Market Data</h3>
+                    <div class="price">$0.001</div>
+                    <p style="color: #666; margin-bottom: 15px;">Real-time price feeds</p>
+                    <button class="btn" onclick="callMarketData()">Stream & Pay</button>
+                </div>
+
+                <div class="service-card">
+                    <h3>📡 IoT Sensor</h3>
+                    <div class="price">$0.000001</div>
+                    <p style="color: #666; margin-bottom: 15px;">Impossible with x402!</p>
+                    <button class="btn" onclick="callIoTSensor()">Read & Pay</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🤝 Agent-to-Agent Payment</h2>
+            <div style="margin-bottom: 20px;">
+                <input type="text" id="agentToAddress" placeholder="To Agent Address" style="width: 100%; padding: 10px; border: 2px solid #eee; border-radius: 8px; margin-bottom: 10px;">
+                <input type="text" id="agentAmount" placeholder="Amount (USDC)" value="0.001" style="width: 100%; padding: 10px; border: 2px solid #eee; border-radius: 8px; margin-bottom: 10px;">
+                <select id="agentService" style="width: 100%; padding: 10px; border: 2px solid #eee; border-radius: 8px; margin-bottom: 10px;">
+                    <option value="data-processing">Data Processing</option>
+                    <option value="file-storage">File Storage</option>
+                    <option value="computation">Computation</option>
+                    <option value="verification">Verification</option>
+                </select>
+                <button class="btn" onclick="payAgent()">Pay Agent</button>
+            </div>
+            <div id="agentStatus" class="status"></div>
+        </div>
+
+        <div class="card">
+            <h2>📋 Activity Log</h2>
+            <div id="activityLog" class="log status"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <script>
+        const ESCROW_ADDRESS = "0x19F39f1e4C800DDC1725D906D910a9c78902Ff15";
+        const USDC_ADDRESS = "0x96f7c32232E60C89F1aef5bF1fC0a1695F67c483";
+        const OG_CHAIN_ID = 16602;
+        
+        const ESCROW_ABI = [
+            "function lockPayment(bytes32 escrowId, address payee, uint256 amount, bytes32 datagramHash, uint256 nonce) external returns (bool)",
+            "function releasePayment(bytes32 escrowId, uint256 bytesDelivered) external returns (bool)",
+            "function getPayment(bytes32 escrowId) external view returns (tuple(address payer, address payee, uint256 amount, bytes32 datagramHash, uint256 nonce, uint8 state, uint256 lockedAt, uint256 releasedAt, uint256 bytesMetered))"
+        ];
+        
+        const USDC_ABI = [
+            "function approve(address spender, uint256 amount) external returns (bool)",
+            "function balanceOf(address account) external view returns (uint256)"
+        ];
+
+        let provider, signer, escrowContract, usdcContract, walletAddress;
+
+        async function connectWallet() {
+            try {
+                let ethereum = window.ethereum;
+                if (ethereum?.providers) {
+                    ethereum = ethereum.providers.find(p => p.isMetaMask) || ethereum.providers[0];
+                }
+                
+                if (!ethereum) {
+                    alert('Please install MetaMask or another Web3 wallet!');
+                    return;
+                }
+
+                addLog('Connecting wallet...', 'info');
+                
+                const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+                
+                const chainId = await ethereum.request({ method: 'eth_chainId' });
+                if (parseInt(chainId, 16) !== OG_CHAIN_ID) {
+                    await switchNetwork(ethereum);
+                }
+
+                provider = new ethers.providers.Web3Provider(ethereum);
+                signer = provider.getSigner();
+                walletAddress = await signer.getAddress();
+
+                escrowContract = new ethers.Contract(ESCROW_ADDRESS, ESCROW_ABI, signer);
+                usdcContract = new ethers.Contract(USDC_ADDRESS, USDC_ABI, signer);
+
+                document.getElementById('connectBtn').disabled = true;
+                document.getElementById('connectBtn').textContent = 'Connected ✓';
+                document.getElementById('approveBtn').disabled = false;
+
+                const balance = await usdcContract.balanceOf(walletAddress);
+                
+                document.getElementById('setupStatus').innerHTML = `
+                    <div class="success">✅ Connected: ${walletAddress.substring(0,6)}...${walletAddress.substring(38)}</div>
+                    <div>💰 USDC Balance: ${ethers.utils.formatUnits(balance, 6)} USDC</div>
+                `;
+                
+                addLog(`✅ Wallet connected: ${walletAddress}`, 'success');
+            } catch (error) {
+                addLog(`❌ Connection failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function switchNetwork(ethereum) {
+            try {
+                await ethereum.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: '0x' + OG_CHAIN_ID.toString(16) }]
+                });
+            } catch (error) {
+                if (error.code === 4902) {
+                    await ethereum.request({
+                        method: 'wallet_addEthereumChain',
+                        params: [{
+                            chainId: '0x' + OG_CHAIN_ID.toString(16),
+                            chainName: '0G Newton Testnet',
+                            nativeCurrency: { name: 'A0GI', symbol: 'A0GI', decimals: 18 },
+                            rpcUrls: ['https://evmrpc-testnet.0g.ai'],
+                            blockExplorerUrls: ['https://chainscan-newton.0g.ai']
+                        }]
+                    });
+                }
+            }
+        }
+
+        async function approveUSDC() {
+            try {
+                addLog('Approving 10 USDC for auto-payments...', 'info');
+                
+                const amount = ethers.utils.parseUnits('10', 6);
+                const tx = await usdcContract.approve(ESCROW_ADDRESS, amount);
+                
+                addLog('Waiting for confirmation...', 'info');
+                await tx.wait();
+                
+                addLog('✅ Approved 10 USDC for auto-payments', 'success');
+                
+                document.getElementById('setupStatus').innerHTML += '<div class="success">✅ Auto-payment enabled!</div>';
+            } catch (error) {
+                addLog(`❌ Approval failed: ${error.message}`, 'error');
+            }
+        }
+
+        async function lockPayment(payee, amount, description) {
+            try {
+                addLog(`💳 Locking payment: ${amount} USDC to ${payee.substring(0,10)}...`, 'info');
+                
+                const escrowId = ethers.utils.keccak256(
+                    ethers.utils.toUtf8Bytes(`payment-${Date.now()}-${Math.random()}`)
+                );
+                const datagramHash = ethers.utils.keccak256(ethers.utils.toUtf8Bytes(description));
+                const nonce = Date.now();
+                const amountWei = ethers.utils.parseUnits(amount, 6);
+
+                const tx = await escrowContract.lockPayment(
+                    escrowId,
+                    payee,
+                    amountWei,
+                    datagramHash,
+                    nonce
+                );
+
+                addLog('⏳ Waiting for transaction...', 'info');
+                await tx.wait();
+                
+                addLog(`✅ Payment locked! Escrow ID: ${escrowId.substring(0,10)}...`, 'success');
+                
+                return escrowId;
+            } catch (error) {
+                addLog(`❌ Payment failed: ${error.message}`, 'error');
+                throw error;
+            }
+        }
+
+        async function callAIChat() {
+            try {
+                const escrowId = await lockPayment(
+                    '0x000000000000000000000000000000000000dEaD',
+                    '0.002',
+                    'AI Chat API call'
+                );
+                
+                addLog('🤖 Calling AI Chat API...', 'info');
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                addLog('✅ AI Response: "Hello! How can I help you today?"', 'success');
+                addLog(`💰 Paid $0.002 for AI chat`, 'success');
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        async function callImageGen() {
+            try {
+                const escrowId = await lockPayment(
+                    '0x000000000000000000000000000000000000dEaD',
+                    '0.05',
+                    'Image Generation API call'
+                );
+                
+                addLog('🖼️ Generating image...', 'info');
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                addLog('✅ Image generated successfully!', 'success');
+                addLog(`💰 Paid $0.05 for image generation`, 'success');
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        async function callMarketData() {
+            try {
+                const escrowId = await lockPayment(
+                    '0xA943F46eE5f977067f07565CF1d31A10B68D7718',
+                    '0.001',
+                    'Market Data Stream'
+                );
+                
+                addLog('📊 Streaming market data...', 'info');
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                addLog('✅ Data: BTC=$65000, ETH=$3200, A0GI=$0.15', 'success');
+                addLog(`💰 Paid $0.001 for market data`, 'success');
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        async function callIoTAPI() {
+            try {
+                const escrowId = await lockPayment(
+                    '0x000000000000000000000000000000000000dEaD',
+                    '0.000001',
+                    'IoT Sensor API call'
+                );
+                
+                addLog('📡 Reading IoT sensor...', 'info');
+                await new Promise(resolve => setTimeout(resolve, 300));
+                
+                addLog('✅ Temperature: 23.5°C, Humidity: 65%', 'success');
+                addLog(`💰 Paid $0.000001 (10,000x smaller than x402!)`, 'success');
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        async function payAgent() {
+            try {
+                const toAddress = document.getElementById('agentToAddress').value;
+                const amount = document.getElementById('agentAmount').value;
+                const service = document.getElementById('agentService').value;
+
+                if (!toAddress || !ethers.utils.isAddress(toAddress)) {
+                    alert('Please enter a valid agent address');
+                    return;
+                }
+
+                const escrowId = await lockPayment(
+                    toAddress,
+                    amount,
+                    `Agent service: ${service}`
+                );
+
+                document.getElementById('agentStatus').innerHTML = `
+                    <div class="success">✅ Payment sent to agent!</div>
+                    <div>Escrow ID: ${escrowId.substring(0,20)}...</div>
+                    <div>Amount: ${amount} USDC</div>
+                    <div>Service: ${service}</div>
+                `;
+
+                addLog(`🤖 Agent payment: ${amount} USDC for ${service}`, 'success');
+            } catch (error) {
+                document.getElementById('agentStatus').innerHTML = `<div class="error">❌ ${error.message}</div>`;
+            }
+        }
+
+        function addLog(message, type = 'info') {
+            const log = document.getElementById('activityLog');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            log.insertBefore(entry, log.firstChild);
+        }
+
+        document.getElementById('connectBtn').addEventListener('click', connectWallet);
+        document.getElementById('approveBtn').addEventListener('click', approveUSDC);
+
+        // Handle provider events
+        const ethereum = window.ethereum?.providers?.find(p => p.isMetaMask) || window.ethereum;
+        ethereum?.on('chainChanged', () => window.location.reload());
+        ethereum?.on('accountsChanged', () => window.location.reload());
+    </script>
+</body>
+</html>

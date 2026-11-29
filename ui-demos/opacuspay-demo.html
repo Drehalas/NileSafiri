@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpacusPay - Next-Gen Micropayments</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        .logo {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .logo-accent {
+            color: #ffd700;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.3em;
+            opacity: 0.95;
+            margin-bottom: 20px;
+        }
+        
+        .features-banner {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .feature-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+        }
+        
+        .feature-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        
+        .feature-label {
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        .comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .card h2 {
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .winner-badge {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.7em;
+            font-weight: bold;
+        }
+        
+        .feature {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .feature:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-label {
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .feature-value {
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .x402-value {
+            color: #dc3545;
+        }
+        
+        .opacus-value {
+            color: #10b981;
+            font-weight: bold;
+        }
+        
+        .demo-section {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .wallet-connect {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-mint {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-mint:hover {
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+        }
+        
+        .wallet-info {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .wallet-info p {
+            margin: 8px 0;
+            color: #333;
+        }
+        
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .service-card {
+            border: 2px solid #eee;
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        }
+        
+        .service-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+            transform: translateY(-5px);
+        }
+        
+        .service-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .service-price {
+            font-size: 1.8em;
+            color: #10b981;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        
+        .service-desc {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .pay-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .pay-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+        
+        .status {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 12px;
+        }
+        
+        .status h3 {
+            margin-bottom: 15px;
+            color: #334155;
+        }
+        
+        .receipt {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border-radius: 12px;
+            border-left: 4px solid #10b981;
+        }
+        
+        .receipt.show {
+            display: block;
+        }
+        
+        .receipt h4 {
+            color: #059669;
+            margin-bottom: 15px;
+        }
+        
+        .receipt-item {
+            padding: 8px 0;
+            font-size: 0.95em;
+            color: #333;
+        }
+        
+        .tx-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .tx-link:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .subtitle {
+                font-size: 1em;
+            }
+            
+            .logo {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Opacus<span class="logo-accent">Pay</span></div>
+            <h1>Next-Generation Micropayments</h1>
+            <p class="subtitle">Per-datagram payments • 10,000x cheaper than x402 • Privacy-first</p>
+        </header>
+        
+        <div class="features-banner">
+            <div class="feature-badge">
+                <div class="feature-number">$0.000001</div>
+                <div class="feature-label">Minimum Payment</div>
+            </div>
+            <div class="feature-badge">
+                <div class="feature-number">10,000x</div>
+                <div class="feature-label">Cost Reduction</div>
+            </div>
+            <div class="feature-badge">
+                <div class="feature-number">99.5%</div>
+                <div class="feature-label">Gas Savings</div>
+            </div>
+            <div class="feature-badge">
+                <div class="feature-number">1M+</div>
+                <div class="feature-label">TX/Second Target</div>
+            </div>
+        </div>
+        
+        <div class="comparison">
+            <div class="card">
+                <h2>⚠️ x402 Protocol (Base L2)</h2>
+                <div class="feature">
+                    <span class="feature-label">Blockchain</span>
+                    <span class="feature-value x402-value">Base L2 (Coinbase)</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Min Payment</span>
+                    <span class="feature-value x402-value">$0.01 USDC</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Granularity</span>
+                    <span class="feature-value x402-value">Per-request</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Gas Cost</span>
+                    <span class="feature-value x402-value">~$0.00001</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Privacy</span>
+                    <span class="feature-value x402-value">Public (TLS only)</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>
+                    ✨ OpacusPay 
+                    <span class="winner-badge">WINNER</span>
+                </h2>
+                <div class="feature">
+                    <span class="feature-label">Blockchain</span>
+                    <span class="feature-value opacus-value">0G Newton</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Min Payment</span>
+                    <span class="feature-value opacus-value">$0.000001 USDC</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Granularity</span>
+                    <span class="feature-value opacus-value">Per-datagram</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Gas Cost</span>
+                    <span class="feature-value opacus-value">~$0.00002 (batch: $0.00000002)</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Privacy</span>
+                    <span class="feature-value opacus-value">E2E Encrypted + 0G DA</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>🚀 Exclusive Features</h2>
+                <div class="feature">
+                    <span class="feature-label">Streaming Metering</span>
+                    <span class="feature-value opacus-value">✅ Byte-counted</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">ZK Batch Settlement</span>
+                    <span class="feature-value opacus-value">✅ 99.5% savings</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Reputation Discounts</span>
+                    <span class="feature-value opacus-value">✅ Up to 20%</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">x402 Compatible</span>
+                    <span class="feature-value opacus-value">✅ Full support</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-label">Target Throughput</span>
+                    <span class="feature-value opacus-value">✅ 1M+ TPS</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2 style="text-align: center; color: #333; margin-bottom: 30px;">
+                🎮 Live Demo - Try OpacusPay
+            </h2>
+            
+            <div class="wallet-connect">
+                <button id="connectWallet" class="btn">Connect MetaMask</button>
+                <div id="walletInfo" class="wallet-info" style="display: none;">
+                    <p><strong>🔗 Connected:</strong> <span id="walletAddress"></span></p>
+                    <p><strong>💰 USDC Balance:</strong> <span id="usdcBalance">0</span> USDC</p>
+                    <p><strong>⛓️ A0GI Balance:</strong> <span id="a0giBalance">0</span> A0GI</p>
+                    <button id="mintUsdc" class="btn btn-mint">
+                        🪙 Mint 100 Test USDC
+                    </button>
+                </div>
+            </div>
+            
+            <div class="service-grid">
+                <div class="service-card">
+                    <div class="service-title">🤖 AI Chat API</div>
+                    <div class="service-price">$0.002</div>
+                    <div class="service-desc">ChatGPT-style AI conversation API per request</div>
+                    <button class="pay-btn" onclick="payForService('ai-chat', '0.002')">Pay & Request</button>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-title">🖼️ Image Generation</div>
+                    <div class="service-price">$0.05</div>
+                    <div class="service-desc">DALL-E style image generation per image</div>
+                    <button class="pay-btn" onclick="payForService('image-gen', '0.05')">Pay & Generate</button>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-title">📊 Data Stream</div>
+                    <div class="service-price">$0.001</div>
+                    <div class="service-desc">Real-time market data per second</div>
+                    <button class="pay-btn" onclick="payForService('data-stream', '0.001')">Pay & Stream</button>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-title">📡 IoT Sensor</div>
+                    <div class="service-price">$0.000001</div>
+                    <div class="service-desc">Single sensor reading (impossible with x402!)</div>
+                    <button class="pay-btn" onclick="payForService('iot-sensor', '0.000001')">Pay & Read</button>
+                </div>
+            </div>
+            
+            <!-- Gasless Payment Option -->
+            <div class="gasless-section" style="margin-top: 30px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);">
+                <h3 style="color: #ffd700; margin-bottom: 15px;">⚡ Gasless Payment Option</h3>
+                <p style="color: white; margin-bottom: 15px;">Save gas fees! Let our relayer pay for your transactions.</p>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <input type="checkbox" id="useGasless" style="width: 20px; height: 20px;">
+                    <label for="useGasless" style="color: white; font-weight: 500;">Use Gasless Payment (Relayer Pays Gas)</label>
+                </div>
+                <div style="margin-top: 10px; font-size: 0.9em; color: #ddd;">
+                    💡 Gasless payments add a small 0.5% fee but save you gas costs
+                </div>
+            </div>
+            
+            <div class="status">
+                <h3>📋 Transaction Status</h3>
+                <div id="statusContent">
+                    <p style="text-align: center; color: #999;">Connect wallet to start using OpacusPay</p>
+                </div>
+            </div>
+            
+            <div id="receipt" class="receipt">
+                <h4>✅ Payment Receipt</h4>
+                <div class="receipt-item"><strong>Service:</strong> <span id="receiptService"></span></div>
+                <div class="receipt-item"><strong>Amount:</strong> <span id="receiptAmount"></span> USDC</div>
+                <div class="receipt-item"><strong>TX Hash:</strong> <a id="receiptTx" class="tx-link" target="_blank"></a></div>
+                <div class="receipt-item"><strong>Gas Used:</strong> <span id="receiptGas"></span></div>
+                <div class="receipt-item"><strong>Total Cost:</strong> <span id="receiptTotal"></span> USDC</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Load ethers.js -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <script>
+        // Configuration
+        const OG_CHAIN_ID = 16602;
+        const OG_RPC = 'https://evmrpc-testnet.0g.ai';
+        const USDC_ADDRESS = '0x96f7c32232E60C89F1aef5bF1fC0a1695F67c483';
+        const ESCROW_ADDRESS = '0x19F39f1e4C800DDC1725D906D910a9c78902Ff15'; // H3DACEscrowV2
+        const SERVICE_PROVIDER = '0x742d35cc6634c0532925a3b844bc9e7595f0beb0'; // Test provider address
+        
+        const USDC_ABI = [
+            'function transfer(address to, uint256 amount) external returns (bool)',
+            'function balanceOf(address account) external view returns (uint256)',
+            'function decimals() external view returns (uint8)',
+            'function mint(address to, uint256 amount) external'
+        ];
+        
+        let provider, signer, usdcContract, walletAddress;
+        
+        // Connect Wallet
+        document.getElementById('connectWallet').addEventListener('click', async () => {
+            try {
+                if (typeof ethers === 'undefined') {
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    if (typeof ethers === 'undefined') {
+                        throw new Error('Ethers.js failed to load');
+                    }
+                }
+                
+                // Handle multiple wallet extensions (MetaMask, EvmAsk, etc.)
+                let ethereum = window.ethereum;
+                
+                if (ethereum?.providers) {
+                    ethereum = ethereum.providers.find(p => p.isMetaMask) || ethereum.providers[0];
+                } else if (!ethereum) {
+                    alert('Please install MetaMask or another Web3 wallet!');
+                    return;
+                }
+                
+                updateStatus('Connecting to wallet...', 'info');
+                
+                const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+                if (accounts.length === 0) {
+                    throw new Error('No accounts found');
+                }
+                
+                updateStatus('Checking network...', 'info');
+                
+                const chainId = await ethereum.request({ method: 'eth_chainId' });
+                if (parseInt(chainId, 16) !== OG_CHAIN_ID) {
+                    updateStatus('Switching to 0G Newton...', 'info');
+                    await switchToOGNewton();
+                }
+                
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                provider = new ethers.providers.Web3Provider(ethereum);
+                signer = provider.getSigner();
+                walletAddress = await signer.getAddress();
+                
+                usdcContract = new ethers.Contract(USDC_ADDRESS, USDC_ABI, signer);
+                
+                document.getElementById('walletAddress').textContent = 
+                    walletAddress.substring(0, 6) + '...' + walletAddress.substring(38);
+                document.getElementById('walletInfo').style.display = 'block';
+                document.getElementById('connectWallet').disabled = true;
+                document.getElementById('connectWallet').textContent = 'Connected ✓';
+                
+                await updateBalances();
+                
+                document.getElementById('mintUsdc').addEventListener('click', mintTestUSDC);
+                
+                updateStatus('✅ Wallet connected! You can now use OpacusPay', 'success');
+            } catch (error) {
+                console.error('Connection error:', error);
+                if (error.code === 4001) {
+                    updateStatus('User rejected connection', 'error');
+                } else if (error.code === -32002) {
+                    updateStatus('Please check MetaMask', 'error');
+                } else {
+                    updateStatus('Error: ' + error.message, 'error');
+                }
+            }
+        });
+        
+        async function switchToOGNewton() {
+            try {
+                await window.ethereum.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: '0x' + OG_CHAIN_ID.toString(16) }]
+                });
+            } catch (error) {
+                if (error.code === 4902) {
+                    await window.ethereum.request({
+                        method: 'wallet_addEthereumChain',
+                        params: [{
+                            chainId: '0x' + OG_CHAIN_ID.toString(16),
+                            chainName: '0G Newton Testnet',
+                            nativeCurrency: { name: 'A0GI', symbol: 'A0GI', decimals: 18 },
+                            rpcUrls: [OG_RPC],
+                            blockExplorerUrls: ['https://chainscan-newton.0g.ai']
+                        }]
+                    });
+                } else {
+                    throw error;
+                }
+            }
+        }
+        
+        async function updateBalances() {
+            try {
+                const usdcBalance = await usdcContract.balanceOf(walletAddress);
+                document.getElementById('usdcBalance').textContent = 
+                    ethers.utils.formatUnits(usdcBalance, 6);
+                
+                const a0giBalance = await provider.getBalance(walletAddress);
+                document.getElementById('a0giBalance').textContent = 
+                    parseFloat(ethers.utils.formatEther(a0giBalance)).toFixed(4);
+            } catch (error) {
+                console.error('Balance update error:', error);
+            }
+        }
+        
+        async function mintTestUSDC() {
+            try {
+                updateStatus('Minting 100 test USDC...', 'info');
+                
+                const mintAmount = ethers.utils.parseUnits('100', 6);
+                const tx = await usdcContract.mint(walletAddress, mintAmount);
+                
+                updateStatus('Waiting for confirmation...', 'info');
+                await tx.wait();
+                
+                updateStatus('✅ Successfully minted 100 USDC!', 'success');
+                await updateBalances();
+                
+            } catch (error) {
+                console.error('Mint error:', error);
+                updateStatus('❌ Mint failed: ' + error.message, 'error');
+            }
+        }
+        
+        async function payForService(serviceName, amountUSDC) {
+            try {
+                const useGasless = document.getElementById('useGasless').checked;
+                
+                if (useGasless) {
+                    // Gasless payment
+                    updateStatus(`Preparing gasless payment for ${serviceName}...`, 'info');
+                    
+                    const payer = await signer.getAddress();
+                    const amount = ethers.utils.parseUnits(amountUSDC, 6);
+                    
+                    updateStatus(`Sending ${amountUSDC} USDC gaslessly...`, 'info');
+                    
+                    // Use relayer API
+                    const relayerUrl = 'http://localhost:3003/api/gasless/usdc-transfer';
+                    const payload = {
+                        from: payer,
+                        to: SERVICE_PROVIDER,
+                        amount: amount.toString()
+                    };
+                    
+                    const response = await fetch(relayerUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || `HTTP ${response.status}`);
+                    }
+                    
+                    const result = await response.json();
+                    
+                    console.log('Gasless transaction:', result);
+                    
+                    document.getElementById('receiptService').textContent = serviceName;
+                    document.getElementById('receiptAmount').textContent = amountUSDC;
+                    document.getElementById('receiptTx').textContent = 
+                        result.txHash.substring(0, 10) + '...' + result.txHash.substring(56);
+                    document.getElementById('receiptTx').href = 
+                        `https://chainscan-newton.0g.ai/tx/${result.txHash}`;
+                    document.getElementById('receiptGas').textContent = 'PAID BY RELAYER';
+                    
+                    // Calculate fee (0.5%)
+                    const fee = parseFloat(amountUSDC) * 0.005;
+                    const totalCost = parseFloat(amountUSDC) + fee;
+                    document.getElementById('receiptTotal').textContent = totalCost.toFixed(6) + ' (incl. 0.5% fee)';
+                    
+                    document.getElementById('receipt').classList.add('show');
+                    
+                    updateStatus(`✅ Gasless payment successful! Tx: ${result.txHash}`, 'success');
+                    await updateBalances();
+                    
+                } else {
+                    // Standard payment
+                    updateStatus(`Preparing payment for ${serviceName}...`, 'info');
+                    
+                    const amount = ethers.utils.parseUnits(amountUSDC, 6);
+                    
+                    updateStatus(`Sending ${amountUSDC} USDC via OpacusPay...`, 'info');
+                    const tx = await usdcContract.transfer(SERVICE_PROVIDER, amount);
+                    
+                    console.log('Transaction Hash:', tx.hash);
+                    updateStatus(`Transaction sent: ${tx.hash.substring(0, 10)}...`, 'info');
+                    
+                    updateStatus('Waiting for confirmation...', 'info');
+                    const receipt = await tx.wait();
+                    
+                    console.log('Transaction confirmed in block:', receipt.blockNumber);
+                    console.log('Gas used:', receipt.gasUsed.toString());
+                    
+                    document.getElementById('receiptService').textContent = serviceName;
+                    document.getElementById('receiptAmount').textContent = amountUSDC;
+                    document.getElementById('receiptTx').textContent = 
+                        receipt.transactionHash.substring(0, 10) + '...' + receipt.transactionHash.substring(56);
+                    document.getElementById('receiptTx').href = 
+                        `https://chainscan-newton.0g.ai/tx/${receipt.transactionHash}`;
+                    document.getElementById('receiptGas').textContent = receipt.gasUsed.toString();
+                    
+                    const gasPrice = receipt.effectiveGasPrice;
+                    const gasCost = receipt.gasUsed.mul(gasPrice);
+                    const gasCostUSDC = parseFloat(ethers.utils.formatEther(gasCost));
+                    const totalCost = parseFloat(amountUSDC) + gasCostUSDC;
+                    document.getElementById('receiptTotal').textContent = totalCost.toFixed(6);
+                    
+                    document.getElementById('receipt').classList.add('show');
+                    
+                    updateStatus(`✅ Payment successful! Tx: ${receipt.transactionHash}`, 'success');
+                    await updateBalances();
+                }
+                
+            } catch (error) {
+                console.error('Payment error:', error);
+                updateStatus('❌ Error: ' + error.message, 'error');
+            }
+        }
+        
+        function updateStatus(message, type) {
+            const statusContent = document.getElementById('statusContent');
+            const colors = {
+                success: '#10b981',
+                error: '#dc3545',
+                info: '#667eea'
+            };
+            statusContent.innerHTML = `<p style="color: ${colors[type]}; font-weight: 500;">${message}</p>`;
+        }
+        
+        window.addEventListener('load', async () => {
+            if (window.ethereum) {
+                const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+                if (accounts.length > 0) {
+                    document.getElementById('connectWallet').click();
+                }
+            }
+        });
+        
+        window.ethereum?.on('chainChanged', () => window.location.reload());
+    </script>
+</body>
+</html>
