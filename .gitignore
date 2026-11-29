@@ -32,6 +32,7 @@ npm-debug.log*
 coverage/
 .turbo/
 .vite/
+.vercel/
 **/test_snapshots/
 *.tsbuildinfo
 **/*.tsbuildinfo

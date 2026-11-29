@@ -114,6 +114,17 @@ npm run dev
 npm --workspace @nilesafiri/ai-agent start
 ```
 
+### 4. Deploy to Vercel (`*.vercel.app`)
+The repository includes a pre-configured `vercel.json` and serverless functions (`api/health.mjs`, `api/evaluate.mjs`):
+1. Import `Drehalas/NileSafiri` at **https://vercel.com/new** (keep Root Directory as `./` — `vercel.json` handles workspace builds automatically), **or** deploy via CLI:
+   ```bash
+   npx vercel --prod
+   ```
+2. Live serverless endpoints on your Vercel domain:
+   - `GET /api/health` — service status & loaded SOW scenario keys
+   - `GET /api/evaluate?scenario=escrow_0142_partial` — live Ed25519-signed AI verdict
+   - `POST /api/evaluate` — evaluate custom invoice/shipping/photo evidence payloads
+
 ---
 
 ## 🛠️ Developer Integration Guide

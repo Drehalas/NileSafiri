@@ -9,8 +9,9 @@
     "apps/*"
   ],
   "scripts": {
+    "build:packages": "npm --workspace @nilesafiri/sdk run build && npm --workspace @nilesafiri/ai-agent run build",
     "build": "npm run build --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present && node --test api/api.test.mjs",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "dev": "npm --workspace @nilesafiri/web run dev",
     "contract:test": "cargo test --manifest-path contracts/Cargo.toml",
