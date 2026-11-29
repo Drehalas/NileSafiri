@@ -33,4 +33,7 @@ coverage/
 .turbo/
 .vite/
 **/test_snapshots/
+*.tsbuildinfo
+**/*.tsbuildinfo
+
 
